@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أبي الجعد - واحة الروح في هضبة المغرب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary: #2E7D32; /* أخضر عميق */
+            --secondary: #4CAF50; /* أخضر متوسط */
+            --accent: #C8A415; /* ذهبي ترابي */
+            --light: #F1F8E9; /* أخضر فاتح جداً */
+            --dark: #1B5E20; /* أخضر غابي */
+            --terracotta: #A0522D; /* لون الطين الترابي */
+            --shadow: 0 10px 30px rgba(46, 125, 50, 0.15);
+            --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            background-color: var(--light);
+            color: #333;
+            line-height: 1.8;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(161, 136, 127, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(76, 175, 80, 0.05) 0%, transparent 20%);
+        }
+
+        .hero {
+            height: 100vh;
+            background: 
+                linear-gradient(135deg, 
+                    rgba(27, 94, 32, 0.85) 0%, 
+                    rgba(46, 125, 50, 0.75) 50%, 
+                    rgba(160, 82, 45, 0.4) 100%),
+                url('https://i1.hespress.com/wp-content/uploads/2015/10/bejaad_265835608.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '🕌';
+            position: absolute;
+            font-size: 30rem;
+            opacity: 0.05;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            max-width: 900px;
+            padding: 3rem;
+            background: rgba(27, 94, 32, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 3px 3px 15px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 1.8s ease;
+            color: #FFE082;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .hero p {
+            font-size: 1.6rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.95;
+            animation: fadeInUp 2.2s ease;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        .hero .subtitle {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* تصميم جديد لقسم المسبح والمناطق */
+        .pool-section {
+            background: linear-gradient(135deg, #E3F2FD 0%, #F3E5F5 100%);
+            border-radius: 40px;
+            margin: 4rem 0;
+            padding: 5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pool-section::before {
+            content: '🏊‍♂️';
+            position: absolute;
+            font-size: 15rem;
+            opacity: 0.05;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .pool-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            height: 500px;
+            position: relative;
+            margin-top: 3rem;
+        }
+
+        .pool-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .pool-image {
+            height: 60%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .pool-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.2s ease;
+        }
+
+        .pool-card:hover .pool-image img {
+            transform: scale(1.1);
+        }
+
+        .pool-content {
+            padding: 2rem;
+            height: 40%;
+        }
+
+        /* بطاقة بسطيلة معدلة */
+        .bastilla-card {
+            background: white;
+            border-radius: 25px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 2px solid #FFF3E0;
+            margin-top: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bastilla-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #FF9800, #FF5722);
+            border-radius: 0 0 0 100px;
+            opacity: 0.1;
+        }
+
+        .bastilla-icon {
+            font-size: 4rem;
+            color: #FF9800;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .bastilla-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px dashed #FFE0B2;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 1rem;
+            background: #FFF8E1;
+            border-radius: 15px;
+        }
+
+        .detail-item i {
+            color: #FF9800;
+            font-size: 1.5rem;
+        }
+
+        /* باقي الأنماط تبقى كما هي مع تعديلات طفيفة */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(27, 94, 32, 0.95);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            padding: 1.2rem 0;
+            transition: var(--transition);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 3rem;
+        }
+
+        .logo {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            color: var(--dark);
+            margin-bottom: 4rem;
+            position: relative;
+            font-weight: 300;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        /* إضافة أنماط للمناطق الجديدة */
+        .area-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .area-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-top: 5px solid var(--terracotta);
+            text-align: center;
+        }
+
+        .area-card:hover {
+            transform: translateY(-10px);
+            background: linear-gradient(135deg, white, #FFFAF0);
+        }
+
+        .area-icon {
+            font-size: 3.5rem;
+            color: var(--terracotta);
+            margin-bottom: 1.5rem;
+        }
+
+        /* تعديلات للاستجابة */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .hero p { font-size: 1.3rem; }
+            .hero .subtitle { font-size: 1.1rem; }
+            .section-title { font-size: 2.3rem; }
+            .pool-section, .old-quarter { padding: 3rem 1.5rem; }
+            .area-cards { grid-template-columns: 1fr; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <i class="fas fa-mosque"></i>
+                أبي الجعد
+            </a>
+            <ul class="nav-links">
+                <li><a href="#about">الروحانية</a></li>
+                <li><a href="#attractions">الكنوز</a></li>
+                <li><a href="#old-quarter">الأحياء</a></li>
+                <li><a href="#pool">المسبح والمناطق</a></li>
+                <li><a href="#bastilla">البسطيلة</a></li>
+                <li><a href="#map-section">الخريطة</a></li>
+                <li><a href="#season">الموسم</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>أبي الجعد</h1>
+            <p>واحة الروح في هضبة المغرب • حيث الصوفية تروي ظمأ القلوب</p>
+            <p>مدينة لا تعانق الجبال بل تحتضن السماء بأروقة من التاريخ وهمسات من الذكر</p>
+            <div class="subtitle">
+                على هضبة سايس الخصبة، في قلب المغرب الأوسط، تقبع المدينة كجوهرة روحانية تشع بنور العلم والتصوف منذ أربعة قرون
+            </div>
+            <a href="#about" class="btn">
+                <i class="fas fa-compass"></i>
+                ابدأ الرحلة الروحية
+            </a>
+        </div>
+    </header>
+
+    <!-- قسم المسبح والمناطق -->
+    <section id="pool">
+        <div class="pool-section fade-in">
+            <h2 class="section-title">ملاذات الاستجمام وأماكن اللقاء</h2>
+            
+            <!-- مسبح العرصة -->
+            <div class="pool-card">
+                <div class="pool-image">
+                    <img src="https://scontent.frba4-2.fna.fbcdn.net/v/t39.30808-6/513924568_1127557806075342_3047920731080382950_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=127cfc&_nc_ohc=uaTSwIyJ1ZAQ7kNvwG9AEfp&_nc_oc=AdkqmOelWOJjBKlaoOVcSq7KFB8noTDvILd24fBF27PVbGxTNugZcF24yOHfO0pWE3Y&_nc_zt=23&_nc_ht=scontent.frba4-2.fna&_nc_gid=gWcKUNuo6wbBwL1zzT4lKg&oh=00_Aflz43366exTUrvHAAe3tauU15l5FhZgIKxDEE9iGAQoqg&oe=694FC4DF" 
+                         alt="مسبح العرصة أبي الجعد">
+                </div>
+                <div class="pool-content">
+                    <h3 style="color: var(--dark); margin-bottom: 1rem; font-size: 1.8rem;">
+                        مسبح العرصة 🏊‍♂️
+                    </h3>
+                    <p>
+                        <strong>جوهرة ترفيهية في قلب المدينة</strong> - ليس مجرد مسبح، بل فضاء عائلي متكامل يجمع بين المرح والاسترخاء. مكان مثالي لإنهاء يوم من التجوال الروحي بنشاط مائي منعش.
+                    </p>
+                    <div style="margin-top: 1rem; color: var(--secondary); font-weight: 500;">
+                        <i class="fas fa-location-dot"></i> موقع مركزي داخل المدينة • متاح طوال الصيف
+                    </div>
+                </div>
+            </div>
+
+            <!-- مناطق تستحق الزيارة -->
+            <div style="margin-top: 5rem;">
+                <h3 class="section-title" style="font-size: 2.5rem; color: var(--terracotta);">
+                    <i class="fas fa-map-marked-alt" style="margin-left: 10px;"></i>
+                    مناطق تستوقفك وتستحق التمهل
+                </h3>
+                
+                <div class="area-cards">
+                    <!-- منطقة 1 -->
+                    <div class="area-card fade-in">
+                        <div class="area-icon">🌳</div>
+                        <h4 style="color: var(--dark); margin-bottom: 1rem;">غابة سيدي الغزواني</h4>
+                        <p>
+                            رئة خضراء تتنفس بها المدينة، ملاذ للعائلات والمتنزهين. أشجارها العتيقة تروي قصص الزمن، ومساراتها تهدي إلى أماكن هادئة للتأمل.
+                        </p>
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: #F1F8E9; border-radius: 10px;">
+                            <strong>المسافة:</strong> 5 دقائق بالسيارة من المركز
+                        </div>
+                    </div>
+                    
+                    <!-- منطقة 2 -->
+                    <div class="area-card fade-in" style="animation-delay: 0.2s;">
+                        <div class="area-icon">🏞️</div>
+                        <h4 style="color: var(--dark); margin-bottom: 1rem;">حدائق المدينة العامة</h4>
+                        <p>
+                            مساحات خضراء مصممة بتأنٍ، تجمع بين جمال الطبيعة والراحة العائلية. مقاعد مظللة، ممرات للمشي، وأجواء هادئة وسط النشاط الحضري.
+                        </p>
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: #F1F8E9; border-radius: 10px;">
+                            <strong>المكان:</strong> مناطق متفرقة في المدينة
+                        </div>
+                    </div>
+                    
+                    <!-- منطقة 3 -->
+                    <div class="area-card fade-in" style="animation-delay: 0.4s;">
+                        <div class="area-icon">🚶‍♂️</div>
+                        <h4 style="color: var(--dark); margin-bottom: 1rem;">الممشى الترابي التاريخي</h4>
+                        <p>
+                            طريق ترابي عريق يربط بين المعالم التاريخية، يمشي عليه الزائر وكأنه يسير في صفحات الماضي. كل خطوة تروي حكاية، وكل منعطف يكشف سراً.
+                        </p>
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: #F1F8E9; border-radius: 10px;">
+                            <strong>المسار:</strong> يبدأ من الزاوية الشرقاوية
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم البسطيلة المعدل -->
+    <section id="bastilla">
+        <div class="bastilla-card fade-in">
+            <div class="bastilla-icon">🥘</div>
+            <h2 class="section-title" style="color: #E65100; margin-bottom: 2rem;">
+                البسطيلة (المعقودة): تحفة الطهي الشعبي
+            </h2>
+            
+            <p style="text-align: center; font-size: 1.3rem; line-height: 1.9; max-width: 800px; margin: 0 auto;">
+                ليست مجرد أكلة، بل <strong>فن تراكمته الأجيال</strong> في أبي الجعد. البسطيلة (المسماة محلياً "المعقودة") - 
+                <em>شهادة على إبداع البساطة</em> حيث تتحول البطاطا إلى لوحة فنية تذوقية.
+            </p>
+            
+            <div class="bastilla-details">
+                <div class="detail-item">
+                    <i class="fas fa-seedling"></i>
+                    <div>
+                        <strong>المكون الأساسي</strong>
+                        <p style="margin-top: 5px; color: #666;">بطاطا محلية طازجة من حقول الهضبة</p>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <i class="fas fa-mortar-pestle"></i>
+                    <div>
+                        <strong>طريقة التحضير</strong>
+                        <p style="margin-top: 5px; color: #666;">تقطيع مبدع، توابل سرية، وقلي بطريقة فنية</p>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <i class="fas fa-utensils"></i>
+                    <div>
+                        <strong>طريقة التقديم</strong>
+                        <p style="margin-top: 5px; color: #666;">مثلثة الشكل، مقرمشة، مع صلصة طماطم محلية</p>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <i class="fas fa-store"></i>
+                    <div>
+                        <strong>أين تتذوقها</strong>
+                        <p style="margin-top: 5px; color: #666;">المطاعم الشعبية حول ساحة السوق الأسبوعي</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 3rem; padding: 2rem; background: #FFF3E0; border-radius: 15px; text-align: center;">
+                <h4 style="color: #E65100; margin-bottom: 1rem;">
+                    <i class="fas fa-lightbulb" style="margin-left: 10px;"></i>
+                    لماذا البسطيلة خاصة بأبي الجعد؟
+                </h4>
+                <p style="line-height: 1.8;">
+                    لأنها تروي قصة <strong>الاعتماد على منتجات الأرض البسيطة</strong> وتحويلها إلى طبق يجمع العائلة. 
+                    البطاطا ليست مجرد مكون، بل رمز للاكتفاء والإبداع في التقليد. كل عائلة لها "سرها" في التوابل، 
+                    وكل طبخة تحمل ذاكرة بيت وتراث منطقة.
+                </p>
+                <div style="margin-top: 1.5rem; color: #FF9800; font-weight: bold;">
+                    "البسطيلة ليست أكلة، بل ذاكرة طعامية تنتقل من جيل إلى جيل"
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- باقي الأقسام تبقى كما هي مع تعديل النصوص الجغرافية -->
+    <section id="about">
+        <h2 class="section-title">حيث الهضبة تحتضن السماء</h2>
+        <div style="max-width: 900px; margin: 0 auto; text-align: center;">
+            <p style="font-size: 1.4rem; margin-bottom: 3rem; line-height: 1.9;">
+                في قلب <strong>هضبة سايس</strong> الخصبة بالمغرب الأوسط، بعيدة عن الجبال الشاهقة ولكن قريبة من السماء الواسعة، 
+                تقف أبي الجعد كواحة روحانية. موقعها الجغرافي الفريد جعلها <em>ملتقى للعلم والتصوف</em> على مر القرون، 
+                حيث الخصوبة الزراعية تلتقي بالخصوبة الروحية.
+            </p>
+            
+            <!-- الخريطة التفاعلية -->
+            <div id="map-container" style="margin-top: 3rem; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow);">
+                <div id="map" style="height: 400px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- تحديث الخريطة في JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // تحديث الخريطة حسب الموقع الجغرافي الصحيح
+        const map = L.map('map').setView([32.7767, -6.3944], 12);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        
+        // إضافة علامات محدثة
+        const updatedLandmarks = [
+            {
+                name: "مسبح العرصة",
+                coords: [32.7755, -6.3920],
+                description: "ملاذ مائي في قلب المدينة",
+                icon: "🏊‍♂️",
+                color: "#0288D1"
+            },
+            {
+                name: "غابة سيدي الغزواني",
+                coords: [32.7820, -6.3900],
+                description: "رئة المدينة الخضراء",
+                icon: "🌳",
+                color: "#2E7D32"
+            },
+            {
+                name: "الزاوية الشرقاوية",
+                coords: [32.7767, -6.3944],
+                description: "القلب الروحاني للمدينة",
+                icon: "🕌",
+                color: "var(--primary)"
+            },
+            {
+                name: "ساحة السوق",
+                coords: [32.7750, -6.3950],
+                description: "قلب النشاط التجاري والاجتماعي",
+                icon: "🛒",
+                color: "var(--accent)"
+            },
+            {
+                name: "المطاعم الشعبية",
+                coords: [32.7758, -6.3955],
+                description: "مكان تذوق البسطيلة التقليدية",
+                icon: "🥘",
+                color: "#FF9800"
+            }
+        ];
+        
+        updatedLandmarks.forEach(landmark => {
+            L.marker(landmark.coords)
+                .addTo(map)
+                .bindPopup(`
+                    <div style="text-align: right; padding: 10px; min-width: 200px;">
+                        <h3 style="margin: 0 0 10px 0; color: var(--dark); font-size: 1.1rem;">
+                            ${landmark.name} ${landmark.icon}
+                        </h3>
+                        <p style="margin: 0; color: #666; font-size: 0.9rem;">
+                            ${landmark.description}
+                        </p>
+                    </div>
+                `);
+        });
+        
+        // إضافة دائرة توضح امتداد المدينة
+        L.circle([32.7767, -6.3944], {
+            color: 'var(--accent)',
+            fillColor: 'var(--secondary)',
+            fillOpacity: 0.1,
+            radius: 1500
+        }).addTo(map);
+        
+        // إضافة خط يوضح الهضبة
+        L.polyline([
+            [32.7900, -6.4100],
+            [32.7900, -6.3700],
+            [32.7600, -6.3700],
+            [32.7600, -6.4100],
+            [32.7900, -6.4100]
+        ], {
+            color: 'var(--terracotta)',
+            weight: 2,
+            opacity: 0.5,
+            dashArray: '10, 10'
+        }).addTo(map).bindPopup("هضبة سايس - الموقع الجغرافي لأبي الجعد");
+
+        // تأثيرات التمرير والظهور
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if(targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('nav');
+            if(window.scrollY > 100) {
+                nav.style.background = 'rgba(27, 94, 32, 0.98)';
+                nav.style.padding = '0.8rem 0';
+            } else {
+                nav.style.background = 'rgba(27, 94, 32, 0.95)';
+                nav.style.padding = '1.2rem 0';
+            }
+        });
+        
+        // تأثيرات الظهور
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+        
+        // رسالة ترحيبية محدثة
+        console.log("%c🏞️ مرحباً بك في أبي الجعد - واحة الهضبة والروح 🕌", "color: #2E7D32; font-size: 18px; font-weight: bold;");
+        console.log("%cمدينة البسطيلة الشهية والروحانية العالية", "color: #4CAF50; font-size: 14px;");
+    </script>
+</body>
+</html>
